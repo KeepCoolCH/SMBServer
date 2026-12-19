@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.smbserver.app.listener</string>
+    <key>BundleProgram</key>
+    <string>Contents/MacOS/SMBServer</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>SMBServer</string>
+        <string>--listener</string>
+    </array>
+    <key>MachServices</key>
+    <dict>
+        <key>com.smbserver.app.listener</key>
+        <true/>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>

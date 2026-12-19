@@ -1,0 +1,52 @@
+.DS_Store
+._*
+.AppleDouble/
+.LSOverride
+
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.xccheckout
+*.xcscmblueprint
+DerivedData/
+build/
+.build/
+*.xcarchive/
+*.xcresult/
+*.dSYM/
+*.dSYM.zip
+*.app/
+*.dmg
+*.pkg
+*.ipa
+*.profraw
+*.profdata
+
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+*.tmp
+*.swp
+*~
+
+.env
+.env.*
+!.env.example
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+AuthKey_*.p8
+
+/smb.conf
+/private/passdb
+/Library/Application Support/SMBServer/
+# Xcode User Data
+**/xcuserdata/
+# Build Folders
+# macOS
+# Swift Package Manager
