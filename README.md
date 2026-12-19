@@ -12,7 +12,7 @@ Current project version **1.0.0** | Build **1** | Developed by **Kevin Tobler** 
 
 The app includes Samba 4.25.4 and runs directly on your Mac. You can share folders with Finder and Windows File Explorer without installing Homebrew or running a virtual machine.
 
-[![Download SMBServer](https://img.shields.io/badge/Download-SMBServer-blue)](https://github.com/KeepCoolCH/SMBServer/releases/tag/1.0)
+[![Download SMBServer](https://img.shields.io/badge/Download-SMBServer-blue)](https://github.com/KeepCoolCH/SMBServer/releases/tag/1.0.0)
 
 ---
 
