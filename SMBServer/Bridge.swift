@@ -1,4 +1,5 @@
 import Foundation
+import IOKit
 
 enum Bridge {
     static func addresses(for interfaces: Set<String>) throws -> [sockaddr_in] {
@@ -29,6 +30,29 @@ enum Bridge {
             guard value != "0.0.0.0", seen.insert(value).inserted else { return nil }
             return value
         }
+    }
+
+    static func sambaInterfaces(for interfaces: Set<String>) throws -> String {
+        let entries = interfaces.sorted().compactMap { name -> String? in
+            guard name.wholeMatch(of: /^[A-Za-z][A-Za-z0-9_.-]*$/) != nil,
+                  (try? addresses(for: [name])) != nil else { return nil }
+            let index = if_nametoindex(name)
+            guard index != 0 else { return nil }
+            var options = ["if_index=\(index)"]
+            let service = IOServiceGetMatchingService(kIOMainPortDefault, IOBSDNameMatching(kIOMainPortDefault, 0, name))
+            if service != 0 {
+                defer { IOObjectRelease(service) }
+                let flags = UInt32(kIORegistryIterateRecursively | kIORegistryIterateParents)
+                if let speed = IORegistryEntrySearchCFProperty(service, kIOServicePlane, "IOLinkSpeed" as CFString,
+                                                              kCFAllocatorDefault, flags) as? NSNumber,
+                   speed.int64Value > 0, speed.uint64Value != UInt32.max {
+                    options.append("speed=\(speed.uint64Value)")
+                }
+            }
+            return "\"\(name);\(options.joined(separator: ","))\""
+        }
+        guard !entries.isEmpty else { throw ServerFailure("None of the selected interfaces has an IPv4 address.") }
+        return entries.joined(separator: " ")
     }
 
     @MainActor

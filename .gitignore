@@ -50,3 +50,5 @@ AuthKey_*.p8
 # Build Folders
 # macOS
 # Swift Package Manager
+
+/AGENTS.md

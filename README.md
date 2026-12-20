@@ -4,7 +4,7 @@
 
 **SMBServer** is a native macOS app for sharing folders over SMB on Apple Silicon. Create Samba accounts, decide who can access each folder and see connected clients and transfer speeds in one window.
 
-Current project version **1.0.1** | Build **2** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://www.kevintobler.ch)
+Current project version **1.0.2** | Build **3** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://www.kevintobler.ch)
 
 ---
 
@@ -12,9 +12,14 @@ Current project version **1.0.1** | Build **2** | Developed by **Kevin Tobler** 
 
 The app includes Samba 4.25.4 and runs directly on your Mac. You can share folders with Finder and Windows File Explorer without installing Homebrew or running a virtual machine.
 
-[![Download SMBServer](https://img.shields.io/badge/Download-SMBServer-blue)](https://github.com/KeepCoolCH/SMBServer/releases/tag/1.0.1)
+[![Download SMBServer](https://img.shields.io/badge/Download-SMBServer-blue)](https://github.com/KeepCoolCH/SMBServer/releases/tag/1.0.2)
 
 ---
+
+## What's new in 1.0.2
+
+- **SMB Multichannel on selected interfaces.** When you enable Multichannel and select a network adapter, SMBServer now passes its name, interface index and link speed to Samba when available. This lets clients identify a 10 Gbit/s link that Samba previously reported as 1 Gbit/s.
+- **Configuration export.** The exported `smb.conf` includes the same Multichannel settings and adapter details used by the server.
 
 ## What's new in 1.0.1
 
@@ -66,37 +71,37 @@ These screenshots show a sample server called `Studio`. The accounts, folder pat
 
 The overview shows Projects, Archive and Mac Backups. In this example, the server starts when the app opens. System boot and automatic update checks are disabled. **Received** is traffic arriving at the server. **Sent** is traffic going to clients.
 
-![Studio overview with Mac Backups, startup options, two connected clients and app updates](images/SMBServer-overview-build2.png)
+![Studio overview with Mac Backups, startup options, two connected clients and app updates](images/SMBServer-overview-build3.png)
 
 ### Accounts
 
 Create Alex and Sam once, then assign them to individual shares.
 
-![Samba accounts for Alex and Sam](images/SMBServer-accounts-build2.png)
+![Samba accounts for Alex and Sam](images/SMBServer-accounts-build3.png)
 
 ### Network
 
 In this example, the server listens on TCP port 445 on `en0`. Interface names vary by Mac.
 
-![Network settings with en0 selected and SMB Multichannel enabled](images/SMBServer-network-build2.png)
+![Network settings with en0 selected and SMB Multichannel enabled](images/SMBServer-network-build3.png)
 
 ### Shared project folder
 
 Alex can edit files in Projects. Sam can open and copy files but cannot create, change or delete them. Use the minus button to revoke one account’s access to this folder.
 
-![Projects with write access for Alex and read-only access for Sam](images/SMBServer-share-build2.png)
+![Projects with write access for Alex and read-only access for Sam](images/SMBServer-share-build3.png)
 
 ### Different permissions on another share
 
 In Archive the roles are reversed. Alex has **Read Only** access and Sam has **Read & Write** access. Changing either setting leaves Projects unchanged.
 
-![Archive with read-only access for Alex and write access for Sam](images/SMBServer-archive-build2.png)
+![Archive with read-only access for Alex and write access for Sam](images/SMBServer-archive-build3.png)
 
 ### Time Machine destination
 
 Sam can select Mac Backups as a backup destination. The client sees a reported capacity of 500 GB.
 
-![Mac Backups with Time Machine enabled for Sam](images/SMBServer-backup-build2.png)
+![Mac Backups with Time Machine enabled for Sam](images/SMBServer-backup-build3.png)
 
 ## ⚙️ Requirements
 
@@ -162,7 +167,9 @@ Leave the selection empty to listen on all IPv4 interfaces. To limit sharing to 
 
 ### SMB Multichannel
 
-Enable `SMB Multichannel` in `Network` to let compatible clients use multiple connections. The overview lists each client IP address once and includes traffic from all connections in the transfer rates.
+Enable `SMB Multichannel` in `Network` to let compatible clients use multiple connections. Leave the interface selection empty for automatic detection, or select the adapters you want to use. The client decides how many connections to open. The reported link speed is the nominal capacity of the connection. Actual file transfer rates can be lower.
+
+The overview lists each client IP address once and includes traffic from all connections in the transfer rates.
 
 ## 💾 Time Machine backups
 

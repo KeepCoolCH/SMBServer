@@ -14,6 +14,9 @@ struct Settings: Codable {
     func configuration(native: Bool = false) throws -> String {
         var lines = ["[global]", "    server role = standalone server", "    map to guest = Never",
                      "    server multi channel support = " + (multichannel ? "yes" : "no")]
+        if multichannel {
+            lines.append("    force:server multi channel support = yes")
+        }
         if native {
             guard !shares.isEmpty else { throw ServerFailure("Add a folder first.") }
             let serverName = Bonjour.localName.prefix(15).uppercased()
@@ -38,12 +41,18 @@ struct Settings: Codable {
                 "    ncalrpc dir = \(Storage.file("rpc").path)",
                 "    log file = \(Storage.file("samba.log").path)"
             ]
-            if !interfaces.isEmpty {
-                let addresses = try Bridge.ipv4Addresses(for: interfaces)
-                lines.append("    interfaces = " + addresses.joined(separator: " "))
+        }
+        if !interfaces.isEmpty {
+            let entries: String
+            if multichannel {
+                entries = try Bridge.sambaInterfaces(for: interfaces)
+            } else if native {
+                entries = try Bridge.ipv4Addresses(for: interfaces).joined(separator: " ")
+            } else {
+                entries = interfaces.sorted().joined(separator: " ")
             }
-        } else if !interfaces.isEmpty {
-            lines += ["    interfaces = lo0 " + interfaces.sorted().joined(separator: " "), "    bind interfaces only = yes"]
+            lines.append("    interfaces = " + (native ? "" : "lo0 ") + entries)
+            if !native { lines.append("    bind interfaces only = yes") }
         }
         if shares.contains(where: { $0.backups }) {
             lines.append("    vfs objects = fruit streams_xattr")
