@@ -120,7 +120,7 @@ final class Samba {
             samples[key] = Sample(ip: String(fields[0]), received: rx, sent: tx, time: now)
         }
         samples = samples.filter { now - $0.value.time < 2 }
-        return Report(message: "running", port: port, clients: samples.values.map(\.ip).sorted(),
+        return Report(message: "running", port: port, clients: Set(samples.values.map(\.ip)).sorted(),
                       received: Int(Double(incoming) / interval), sent: Int(Double(outgoing) / interval))
     }
 

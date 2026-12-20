@@ -248,7 +248,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RYPSKH8HG5;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -257,7 +257,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Developed by Kevin Tobler\nwww.kevintobler.ch";
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.smbserver.app;
 				PRODUCT_NAME = SMBServer;
 				SWIFT_OBJC_BRIDGING_HEADER = Runtime/Password.h;
@@ -274,7 +274,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = RYPSKH8HG5;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -283,7 +283,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Developed by Kevin Tobler\nwww.kevintobler.ch";
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.smbserver.app;
 				PRODUCT_NAME = SMBServer;
 				SWIFT_OBJC_BRIDGING_HEADER = Runtime/Password.h;

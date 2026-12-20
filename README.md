@@ -4,7 +4,7 @@
 
 **SMBServer** is a native macOS app for sharing folders over SMB on Apple Silicon. Create Samba accounts, decide who can access each folder and see connected clients and transfer speeds in one window.
 
-Current project version **1.0.0** | Build **1** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://www.kevintobler.ch)
+Current project version **1.0.1** | Build **2** | Developed by **Kevin Tobler** 🌐 [www.kevintobler.ch](https://www.kevintobler.ch)
 
 ---
 
@@ -12,9 +12,16 @@ Current project version **1.0.0** | Build **1** | Developed by **Kevin Tobler** 
 
 The app includes Samba 4.25.4 and runs directly on your Mac. You can share folders with Finder and Windows File Explorer without installing Homebrew or running a virtual machine.
 
-[![Download SMBServer](https://img.shields.io/badge/Download-SMBServer-blue)](https://github.com/KeepCoolCH/SMBServer/releases/tag/1.0.0)
+[![Download SMBServer](https://img.shields.io/badge/Download-SMBServer-blue)](https://github.com/KeepCoolCH/SMBServer/releases/tag/1.0.1)
 
 ---
+
+## What's new in 1.0.1
+
+- **Per-account permissions.** Choose `Read & Write` or `Read Only` next to each account.
+- **Existing shares keep their access levels.** Accounts on previously read-only shares stay read-only. New assignments default to read and write.
+- **Time Machine access.** To enable backups, explicitly grant write access to every assigned account or remove accounts that only need to read. The app never promotes a reader automatically.
+- **Stable connection list.** Each IP address appears once, even when a client opens several SMB connections. Transfer rates still include traffic from every connection.
 
 ## What's new in 1.0.0
 
@@ -29,7 +36,7 @@ The app includes Samba 4.25.4 and runs directly on your Mac. You can share folde
 ### Accounts and shares
 - Create Samba accounts independently of macOS user accounts.
 - Share multiple folders and choose which accounts can access each one.
-- Enable `Read Only` per share. New shares allow writing by default.
+- Select `Read & Write` or `Read Only` separately for each account on each share. Newly assigned accounts default to `Read & Write`.
 - Configure Time Machine shares with a reported capacity in GB.
 
 ### Network and monitoring
@@ -51,8 +58,8 @@ These screenshots show a sample server called `Studio`. The accounts, folder pat
 
 | Share | Accounts | Access | Folder |
 | --- | --- | --- | --- |
-| Projects | Alex, Sam | Read and write | `/Volumes/Data/Projects` |
-| Archive | Alex | Read only | `/Volumes/Data/Archive` |
+| Projects | Alex, Sam | Alex can edit, Sam can read | `/Volumes/Data/Projects` |
+| Archive | Alex, Sam | Alex can read, Sam can edit | `/Volumes/Data/Archive` |
 | Mac Backups | Sam | Time Machine, 500 GB reported | `/Volumes/Data/Backups` |
 
 ### Overview
@@ -75,15 +82,15 @@ In this example, the server listens on TCP port 445 on `en0`. Interface names va
 
 ### Shared project folder
 
-Alex and Sam can both edit files in Projects. Use the minus button to revoke one account’s access to this folder.
+Alex can edit files in Projects. Sam can open and copy files but cannot create, change or delete them. Use the minus button to revoke one account’s access to this folder.
 
-![Projects with read and write access for Alex and Sam](images/SMBServer-share.png)
+![Projects with write access for Alex and read-only access for Sam](images/SMBServer-share.png)
 
-### Read-only archive
+### Different permissions on another share
 
-Only Alex can open Archive. The **Read Only** setting applies to every account assigned to this share.
+In Archive the roles are reversed. Alex has **Read Only** access and Sam has **Read & Write** access. Changing either setting leaves Projects unchanged.
 
-![Archive with read-only access for Alex](images/SMBServer-archive.png)
+![Archive with read-only access for Alex and write access for Sam](images/SMBServer-archive.png)
 
 ### Time Machine destination
 
@@ -114,9 +121,11 @@ The app and bundled binaries target macOS 14.6 or earlier.
 2. Click `Add Folder` and choose the folder you want to share.
 3. Enter a share name, for example `Projects`.
 4. Under `Samba Accounts`, click `+` and select the account you created. Each share needs at least one account.
-5. Enable `Read Only` if clients should only be able to view and copy files.
+5. Choose `Read & Write` or `Read Only` next to each account. Accounts you leave unassigned cannot open this share.
 6. Open `Network` and select the interfaces you want to use. Leaving all interfaces unchecked allows connections on all IPv4 interfaces.
 7. Go to `Overview` and click `Start`.
+
+Existing shares keep their previous permissions. When you open a previously read-only share, each existing account starts with `Read Only` access.
 
 Stop the server before editing accounts, shares or network settings. Stopping disconnects clients, so wait for transfers to finish first.
 
@@ -153,12 +162,12 @@ Leave the selection empty to listen on all IPv4 interfaces. To limit sharing to 
 
 ### SMB Multichannel
 
-Enable `SMB Multichannel` in `Network` to let compatible clients use multiple connections. The overview can show the same IP address more than once when a client opens several connections.
+Enable `SMB Multichannel` in `Network` to let compatible clients use multiple connections. The overview lists each client IP address once and includes traffic from all connections in the transfer rates.
 
 ## 💾 Time Machine backups
 
 1. Stop the server and select a dedicated backup share.
-2. Assign the account that will perform backups.
+2. Assign the backup account. Every assigned account needs `Read & Write` access before you can enable backups. Remove read-only accounts or explicitly change their access.
 3. Enable `Allow Backups` and adjust `Reported Capacity`.
 4. Start the server. On the client Mac, open **System Settings → General → Time Machine** and add the network destination.
 
@@ -202,7 +211,7 @@ English is the default. Open `Overview` and choose German under `Language` to sw
 | SMB helper unavailable | Open the installed copy in `/Applications`, run `Set Up SMB Helper` and check background item approval. |
 | Port 445 already in use | Check whether macOS File Sharing or another SMB server is running. Alternatively, choose a port from `1024` to `65535` under `Network` and include it in the client URL. |
 | Server missing in Finder | Try the IPv4 address from `Overview`. Check that the selected interface is online and reachable from the client. |
-| Access denied | Check the account assigned to the share, the `Read Only` setting and the Mac user’s folder permissions. |
+| Access denied | Check the account assigned to the share, its access level and the Mac user’s folder permissions. |
 | Connecting from the server Mac fails | In `Overview`, use `Connect` beside the share under `Connect from This Mac`. |
 
 ## 🧑‍💻 Build from source

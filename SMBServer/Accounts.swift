@@ -45,8 +45,7 @@ struct AccountView: View {
                             try Storage.save(accounts, as: "users")
                             model.users = accounts.keys.sorted()
                             for index in model.settings.shares.indices {
-                                let names = model.settings.shares[index].users.split(separator: " ")
-                                model.settings.shares[index].users = names.filter { $0.lowercased() != user.lowercased() }.joined(separator: " ")
+                                model.settings.shares[index].removeAccount(user)
                             }
                         } catch { model.error = error.localizedDescription }
                     }
@@ -74,29 +73,20 @@ struct AccountView: View {
 }
 
 struct ShareAccounts: View {
-    @Binding var users: String
+    @Binding var share: Share
     let accounts: [String]
     let openAccounts: () -> Void
 
-    private var assigned: [String] {
-        var seen = Set<String>()
-        return users.split(separator: " ").compactMap { name in
-            let key = name.lowercased()
-            guard seen.insert(key).inserted else { return nil }
-            return accounts.first { $0.lowercased() == key } ?? String(name)
-        }
-    }
-
     var body: some View {
-        let selected = assigned
-        let available = accounts.filter { !selected.contains($0) }
+        let assigned = Set(share.grants.map(\.id))
+        let available = accounts.filter { !assigned.contains($0.lowercased()) }
         HStack {
             Text("Samba Accounts")
             Spacer()
             Menu {
                 ForEach(available, id: \.self) { account in
                     Button(account) {
-                        users = (assigned + [account]).joined(separator: " ")
+                        share.grants.append(Share.Grant(name: account))
                     }
                 }
                 if !available.isEmpty { Divider() }
@@ -110,15 +100,24 @@ struct ShareAccounts: View {
             .fixedSize()
             .help("Add Account")
         }
-        if selected.isEmpty {
+        if share.grants.isEmpty {
             Text("No accounts assigned").foregroundStyle(.secondary)
         }
-        ForEach(selected, id: \.self) { account in
+        ForEach($share.grants) { $grant in
+            let account = accounts.first { $0.lowercased() == grant.id }
             HStack {
-                Label(account, systemImage: accounts.contains(account) ? "person" : "exclamationmark.triangle")
+                Label(account ?? grant.name, systemImage: account == nil ? "exclamationmark.triangle" : "person")
                 Spacer()
+                Picker("Access", selection: $grant.access) {
+                    Text("Read & Write").tag(Share.Access.readWrite)
+                    Text("Read Only").tag(Share.Access.readOnly)
+                }
+                .labelsHidden()
+                .fixedSize()
+                .disabled(share.backups)
+                .accessibilityLabel(Text(grant.name))
                 Button {
-                    users = assigned.filter { $0 != account }.joined(separator: " ")
+                    share.removeAccount(grant.name)
                 } label: {
                     Label("Remove Access", systemImage: "minus.circle")
                         .labelStyle(.iconOnly)

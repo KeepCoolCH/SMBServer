@@ -3,16 +3,6 @@ import Network
 import NetFS
 import ServiceManagement
 
-struct Share: Identifiable, Codable {
-    var id = UUID()
-    var name: String
-    var path: String
-    var readOnly = false
-    var backups = false
-    var quota = 500
-    var users = ""
-}
-
 struct Settings: Codable {
     var shares: [Share] = []
     var interfaces: Set<String> = []
@@ -60,7 +50,7 @@ struct Settings: Codable {
         }
         var names: Set<String> = ["global", "homes", "printers", "ipc$"]
         for share in shares {
-            let users = share.users.split(separator: " ").map { $0.lowercased() }
+            let users = share.grants.map(\.id)
             guard share.name.wholeMatch(of: /^[a-zA-Z0-9_][a-zA-Z0-9_ .-]{0,79}$/) != nil,
                   !share.name.hasSuffix(" "), names.insert(share.name.lowercased()).inserted,
                   !users.isEmpty, users.allSatisfy({ $0.wholeMatch(of: /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/) != nil }),
@@ -71,9 +61,11 @@ struct Settings: Codable {
             if native && !Set(users).isSubset(of: Accounts.all.keys.map { $0.lowercased() }) {
                 throw ServerFailure("Unknown account for %@", share.name)
             }
-            let path = share.path
-            lines += ["", "[\(share.name)]", "    path = \(path)", "    valid users = " + users.joined(separator: " "),
-                      "    read only = " + (share.readOnly && !share.backups ? "yes" : "no")]
+            if share.backups && share.hasReaders {
+                throw ServerFailure("Time Machine requires write access for every assigned account.")
+            }
+            lines += ["", "[\(share.name)]", "    path = \(share.path)"]
+            lines += share.permissionLines
             if share.backups {
                 lines += ["    fruit:time machine = yes", "    fruit:time machine max size = \(share.quota)G"]
             }
@@ -208,8 +200,8 @@ final class ServerModel {
         let port = report.port ?? settings.port
         if port != 445 { target.port = Int(port) }
         target.path = "/" + share.name
-        let accounts = share.users.split(separator: " ")
-        if accounts.count == 1 { target.user = String(accounts[0]) }
+        let accounts = share.grants.map(\.name)
+        if accounts.count == 1 { target.user = accounts[0] }
         guard let url = target.url else { return }
         mounting = true
         let options = NSMutableDictionary(dictionary: ["AllowLoopback": true, "UIOption": "AllowUI"])
@@ -420,16 +412,17 @@ struct Dashboard: View {
                             Section("Share") {
                                 TextField("Name", text: $share.name)
                                 LabeledContent("Folder", value: share.path)
-                                ShareAccounts(users: $share.users, accounts: model.users) {
+                                ShareAccounts(share: $share, accounts: model.users) {
                                     selection = .accounts
                                 }
-                                Toggle("Read Only", isOn: $share.readOnly).disabled(share.backups)
                             }
                             Section("Time Machine") {
                                 Toggle("Allow Backups", isOn: $share.backups)
-                                    .onChange(of: share.backups) { _, active in
-                                        if active { share.readOnly = false }
-                                    }
+                                    .disabled(share.hasReaders && !share.backups)
+                                if share.hasReaders || share.backups {
+                                    Text("Time Machine requires write access for every assigned account.")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
                                 if share.backups {
                                     Stepper(value: $share.quota, in: 10...100000, step: 10) {
                                         LabeledContent("Reported Capacity", value: "\(share.quota) GB")
@@ -504,7 +497,7 @@ struct Dashboard: View {
                         LabeledContent("Received", value: rate(model.report.received))
                         LabeledContent("Sent", value: rate(model.report.sent))
                         if model.report.clients.isEmpty { Text("No clients connected").foregroundStyle(.secondary) }
-                        ForEach(Array(model.report.clients.enumerated()), id: \.offset) { _, ip in
+                        ForEach(model.report.clients, id: \.self) { ip in
                             Label(ip, systemImage: "desktopcomputer")
                         }
                     }
