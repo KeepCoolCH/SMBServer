@@ -66,37 +66,37 @@ These screenshots show a sample server called `Studio`. The accounts, folder pat
 
 The overview shows Projects, Archive and Mac Backups. In this example, the server starts when the app opens. System boot and automatic update checks are disabled. **Received** is traffic arriving at the server. **Sent** is traffic going to clients.
 
-![Studio overview with Mac Backups, startup options, two connected clients and app updates](images/SMBServer-overview.png)
+![Studio overview with Mac Backups, startup options, two connected clients and app updates](images/SMBServer-overview-build2.png)
 
 ### Accounts
 
 Create Alex and Sam once, then assign them to individual shares.
 
-![Samba accounts for Alex and Sam](images/SMBServer-accounts.png)
+![Samba accounts for Alex and Sam](images/SMBServer-accounts-build2.png)
 
 ### Network
 
 In this example, the server listens on TCP port 445 on `en0`. Interface names vary by Mac.
 
-![Network settings with en0 selected and SMB Multichannel enabled](images/SMBServer-network.png)
+![Network settings with en0 selected and SMB Multichannel enabled](images/SMBServer-network-build2.png)
 
 ### Shared project folder
 
 Alex can edit files in Projects. Sam can open and copy files but cannot create, change or delete them. Use the minus button to revoke one account’s access to this folder.
 
-![Projects with write access for Alex and read-only access for Sam](images/SMBServer-share.png)
+![Projects with write access for Alex and read-only access for Sam](images/SMBServer-share-build2.png)
 
 ### Different permissions on another share
 
 In Archive the roles are reversed. Alex has **Read Only** access and Sam has **Read & Write** access. Changing either setting leaves Projects unchanged.
 
-![Archive with read-only access for Alex and write access for Sam](images/SMBServer-archive.png)
+![Archive with read-only access for Alex and write access for Sam](images/SMBServer-archive-build2.png)
 
 ### Time Machine destination
 
 Sam can select Mac Backups as a backup destination. The client sees a reported capacity of 500 GB.
 
-![Mac Backups with Time Machine enabled for Sam](images/SMBServer-backup.png)
+![Mac Backups with Time Machine enabled for Sam](images/SMBServer-backup-build2.png)
 
 ## ⚙️ Requirements
 
